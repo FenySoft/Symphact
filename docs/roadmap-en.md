@@ -98,17 +98,17 @@
 |---|---|
 | `IScheduler` / `ISchedulerHost` | Scheduler abstraction + host callback. |
 | `TInlineScheduler` | Synchronous, single-threaded; default scheduler. |
-| `TDedicatedThreadScheduler` | One .NET Thread per actor — CFPU dedicated-core-per-actor simulation. Default cap 1000 actors. |
+| `TDedicatedThreadScheduler` | One .NET Thread per actor for one reference-runtime parallel mode. Default cap 1000 actors; this is not the CFPU scheduling model. |
 | `IMailboxSignal` / `TDotNetMailboxSignal` | Synchronous Wait/Notify (CFPU WFI-compatible). |
 | `TActorSystem.QuiesceAsync` | Deterministic barrier. |
 
-**Scope reduction:** `TRoundRobinScheduler` deferred to M2.2 (within `ISchedulerPolicy` context). M0.4 focuses on CFPU simulation via `TDedicatedThreadScheduler`.
+**Scope reduction:** `TRoundRobinScheduler` deferred to M2.2 (within `ISchedulerPolicy` context). M0.4 explores parallel actor execution on the .NET reference platform; the thread-per-actor scheduler is not a CFPU context-switch simulation.
 
 **Synchronous supervision:** The strategy call (Restart/Stop/Escalate) runs on the crashed child's thread. No cross-thread mailbox injection (TFailureEnvelope) — the "Capability = reference" invariant is preserved.
 
 **Determinism refined:** per-actor FIFO yes, global ordering under multi-thread no (CLAUDE.md updated).
 
-**CFPU:** Closest to CFPU reality: every actor runs on a dedicated core with private SRAM and HW mailbox FIFO. `TDedicatedThreadScheduler` simulates CFPU with .NET threads. On CFPU there is no "scheduling" — every actor runs on its own core.
+**CFPU target direction:** One core schedules multiple actors; actor-to-core mapping is N:M. `TDedicatedThreadScheduler` is only a reference parallel-execution strategy, not a model of the hardware scheduler. Per-actor state/stack/memory isolation, mailbox, context switch, fairness and yield/preemption policy require separate specification and CLI-CPU coordination. The former dedicated-core-per-actor wording is obsolete.
 
 **OSREQ candidate:** OSREQ-008 (per-actor stack sizing), OSREQ-009 (sleep/wake idle metric).
 
@@ -245,7 +245,7 @@
 | Actor-to-core affinity | Actor can request to stay pinned to a core. |
 | Watchdog | Actor not yielding within N ms → supervisor notification. |
 
-**CFPU:** Cooperative + watchdog timer HW interrupt. No preemption on CFPU — every actor runs on its dedicated core. Scheduler here is a core-allocation decision, not a context switch.
+**CFPU target:** Scheduling multiple actors per core requires a scheduler/context switch. The relationship between cooperative yield, hardware preemption and watchdog must be decided in an OSREQ/ADR; this roadmap treats it as an open specification question.
 
 **Potential HW request:** Watchdog timer: is there HW per-core watchdog that sends an interrupt to the Rich core?
 
@@ -755,5 +755,6 @@ API reference site (generated with DocFX or similar).
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 1.2 | 2026-12-06 | Updated CFPU scheduler target to N:M actor/core mapping; recorded multiple actors per core, async mailbox messaging and Hot Code Swapping as goals, with detailed contracts still open for specification. |
 | 1.1 | 2026-07-18 | M0.5 status updated (BCL-only slices ✅ shipped, content-addressed in progress); dropped the `TSqliteJournal`/SQLite plan in favor of `TCasJournal` (SHA-256, BCL-only) |
 | 1.0 | 2026-04-18 | Initial release |

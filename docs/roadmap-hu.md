@@ -99,17 +99,17 @@
 |---|---|
 | `IScheduler` / `ISchedulerHost` | Ütemező absztrakció + host visszahívás interfész. |
 | `TInlineScheduler` | Szinkron, single-threaded — a Drain-mode utódja, default scheduler. |
-| `TDedicatedThreadScheduler` | Per-aktor egy .NET Thread — CFPU dedikált-core-per-aktor szoftveres szimuláció. Default cap 1000 aktor. |
+| `TDedicatedThreadScheduler` | Per-aktor egy .NET Thread a referencia-runtime egyik párhuzamos módjához. Default cap 1000 aktor; ez nem a CFPU ütemezési modellje. |
 | `IMailboxSignal` / `TDotNetMailboxSignal` | Szinkron Wait/Notify (CFPU WFI-kompatibilis, zero Task allokáció). |
 | `TActorSystem.QuiesceAsync` | Determinisztikus barrier multi-thread tesztekhez. |
 
-**Scope-csökkentés:** A `TRoundRobinScheduler` áttolva M2.2-be (`ISchedulerPolicy` kontextusban kerül be). M0.4 a CFPU-szimuláció `TDedicatedThreadScheduler`-re fókuszál.
+**Scope-csökkentés:** A `TRoundRobinScheduler` áttolva M2.2-be (`ISchedulerPolicy` kontextusban kerül be). M0.4 a több actor párhuzamos futtatását vizsgálja a .NET referencia-platformon; a thread-per-actor scheduler nem CFPU-context-switch szimuláció.
 
 **Synchronous supervision:** A child crash-elt thread-jén fut a strategy hívása (Restart/Stop/Escalate). Cross-thread mailbox-injekció (TFailureEnvelope) nincs — a "Capability = reference" invariáns sértetlen.
 
 **Determinizmus finomítva:** per-aktor FIFO igen, globális ordering multi-thread alatt nem (CLAUDE.md frissítve).
 
-**CFPU:** Ez a legközelebb a CFPU valóságához: minden aktor dedikált core-on fut, saját SRAM-mal és HW mailbox FIFO-val. A `TDedicatedThreadScheduler` a CFPU-t szimulálja .NET thread-ekkel. CFPU-n nincs "scheduling" — minden aktor a saját core-ján fut.
+**CFPU célirány:** Egy core több actort ütemez; az actor/core leképezés N:M. A `TDedicatedThreadScheduler` csak egy referencia-parallelizációs stratégia, nem a hardver ütemezőjének modellje. Actoronkénti state/stack/memória-izolációt, mailboxot, kontextusváltást, fairness-t és yield/preemption politikát külön kell specifikálni és CLI-CPU-val egyeztetni. A korábbi dedikált-core-per-actor szöveg elavult.
 
 **OSREQ jelölt:** OSREQ-008 (per-actor stack sizing), OSREQ-009 (sleep/wake idle metric).
 
@@ -236,7 +236,7 @@
 
 **Építő elem:** M0.4 scheduler-re épül, de most actor-szintű döntések.
 
-**CFPU:** Cooperative + watchdog timer HW interrupt. CFPU-n nincs preemption — minden aktor a saját dedikált core-ján fut.
+**CFPU cél:** A core-onként több actor ütemezéshez scheduler/context-switch kell. Kooperatív yield, hardveres preemption és watchdog viszonyát OSREQ/ADR-ben kell eldönteni; a jelen dokumentum ezt nyitott specifikációs kérdésként kezeli.
 
 **Becsült óra:** ~28-36
 
@@ -658,5 +658,6 @@ API reference site (DocFX vagy hasonló).
 
 | Verzió | Dátum | Összefoglaló |
 |--------|-------|-------------|
+| 1.2 | 2026-12-06 | CFPU scheduler cél frissítve N:M actor/core modellre; több actor/core, aszinkron mailbox-üzenetek és Hot Code Swapping cél rögzítve, részletes szerződés-specifikáció nyitott. |
 | 1.1 | 2026-07-18 | M0.5 státusz frissítve (BCL-only szeletek ✅ leszállítva, content-addressed folyamatban); `TSqliteJournal`/SQLite-terv törölve, `TCasJournal` (SHA-256, BCL-only) a hatályos irány |
 | 1.0 | 2026-04-18 | Kezdeti kiadás |

@@ -1036,7 +1036,7 @@ Armstrong 2014-es Strange Loop keynote-jában („The Mess We're In") a szoftver
 - Armstrong az üzenetküldéses konkurenciáról: [Let's Talk Concurrency interjú](https://www.erlang-solutions.com/blog/lets-talkconcurrency-with-joe-armstrong/)
 - Hewitt–Armstrong–Hoare panel (tízezer core, 10 ns message passing): [Erlang Solutions](https://www.erlang-solutions.com/blog/lets-talkconcurrency-panel-discussion-with-sir-tony-hoare-joe-armstrong-and-carl-hewitt/)
 
-**Akkor nem létezett ilyen hardver.** Ma viszont igen. A CLI-CPU cognitive fabric architektúrája az első olyan hardver, amely ezt a víziót **fizikailag lehetővé teszi** — minden aktor dedikált, izolált core-on fut, saját SRAM-mal, hardveres mailbox FIFO-kkal. A Symphact pedig az operációs rendszer, amelyet erre a hardverre építünk.
+**Akkor nem létezett ilyen hardver.** Ma viszont formálódik. A CLI-CPU cognitive fabric architektúra célja, hogy egy core több izolált actort ütemezzen saját core-RAM-mal és hardveres mailbox FIFO-kkal; az actor/core leképezés nem egy-az-egyhez. A Symphact a runtime/OS, amely ezt a modellt a referencia-futtatótól a hardverig viszi. A context-switch, actoronkénti memóriahatár és ütemezési garanciák még co-design/specifikációs feladatok.
 
 ### A valódi tét
 
@@ -1065,6 +1065,7 @@ Ez a CLI-CPU projekt legtávolabbi, **legértékesebb** horizontja, és **ez a v
 
 | Verzió | Dátum | Összefoglaló |
 |--------|-------|-------------|
+| 1.6 | 2026-12-06 | A hardveres actor/core cél N:M leképezésre frissítve: egy core több izolált actort ütemez; context-switch és actor-memóriahatár nyitott co-design tétel. |
 | 1.5 | 2026-07-19 | **Backpressure szekció javítva: blokkoló-FIFO szemantika → best-effort NoC.** A korábbi „a küldő blokkolódik" leírás nem tükrözte a 2026-07-07-i CFPU NoC fault-policy döntést. Frissítve: credit-based flow control marad a normál torlódásra (rövid, természetes lassítás), de a NoC nem garantál kézbesítést — credit-timeout + CRC-8/16 detekció után timeout-drop, helyreállítás a supervision hierarchián keresztül. Kaszkád a CLI-CPU `interconnect-hu.md` v3.7 új „NoC-szintű link-hiba és backpressure szemantika" szakaszából; hu/en párokkal szinkronizálva. |
 | 1.4 | 2026-04-28 | **TActorRef: 64-bit → 32-bit CST index** (`TActorRef(int SlotIndex)`). HMAC/SipHash referenciák törölve — HW-managed CST modell. Perms a CST-ben, nem a header-ben. Interconnect header v3.0. osreq-007 OBSOLETE. |
 | 1.3 | 2026-04-17 | **Átköltözés a Symphact repóba** (korábban `CLI-CPU/docs/symphact-hu.md`). A CLI-CPU-ban most stub marad a történelmi linkekhez. Bevezető boxok frissítve (most már ebben a repóban van az implementáció is). |

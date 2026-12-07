@@ -1,0 +1,82 @@
+schema_version: 1
+source_document: ../Admin Scale-hu.md
+records:
+  goal-capability-actor-os:
+    type: goal
+    status: proposed
+    visibility: internal
+    horizon: far
+    source_refs: [{type: repository, title: Symphact vision, path: ../../vision-hu.md}]
+    related: [purpose-runtime-portability, purpose-durability, purpose-cfpu-codesign]
+  goal-async-messaging-hot-swap:
+    type: goal
+    status: proposed
+    visibility: internal
+    horizon: far
+    source_refs: [{type: conversation, title: "Owner direction: async actor messaging and Hot Code Swapping"}]
+  purpose-runtime-portability:
+    type: purpose
+    status: active
+    visibility: internal
+    horizon: near
+    source_refs: [{type: repository, title: Symphact Core package, path: ../../../src/Symphact.Core/PACKAGE.md}]
+  purpose-durability:
+    type: purpose
+    status: proposed
+    visibility: internal
+    horizon: near
+    source_refs: [{type: repository, title: Symphact roadmap, path: ../../roadmap-hu.md}]
+  purpose-cfpu-codesign:
+    type: purpose
+    status: proposed
+    visibility: internal
+    horizon: far
+    source_refs: [{type: repository, title: CLI-CPU OS requirements, path: ../../osreq-to-cfpu/README-hu.md}]
+  policy-platform-contract:
+    type: policy
+    status: proposed
+    visibility: internal
+    horizon: near
+    source_refs: [{type: repository, title: Symphact Core package, path: ../../../src/Symphact.Core/PACKAGE.md}]
+  plan-core-to-cfpu:
+    type: plan
+    status: proposed
+    visibility: internal
+    horizon: far
+    source_refs: [{type: repository, title: Symphact roadmap, path: ../../roadmap-hu.md}]
+  program-persistence-and-recovery:
+    type: program
+    status: active
+    visibility: internal
+    horizon: near
+    source_refs: [{type: repository, title: Symphact roadmap, path: ../../roadmap-hu.md}]
+  project-cfpu-platform-bridge:
+    type: project
+    status: proposed
+    visibility: internal
+    horizon: far
+    source_refs: [{type: repository, title: Symphact CFPU platform project}]
+  order-measure-mailbox-and-state:
+    type: order
+    status: proposed
+    visibility: internal
+    horizon: near
+    source_refs: [{type: repository, title: Symphact roadmap}]
+  ideal-scene-durable-actor-recovery:
+    type: ideal-scene
+    status: proposed
+    visibility: internal
+    horizon: near
+    source_refs: [{type: repository, title: Symphact roadmap}]
+  statistic-message-throughput:
+    type: statistic
+    status: proposed
+    visibility: internal
+    horizon: near
+    source_refs: [{type: repository, title: Symphact roadmap}]
+  vfp-cross-platform-actor-demo:
+    type: vfp
+    status: proposed
+    visibility: internal
+    horizon: far
+    source_refs: [{type: repository, title: Symphact and CLI-CPU integration plan}]

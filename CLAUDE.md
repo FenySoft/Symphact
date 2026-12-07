@@ -4,11 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**Symphact** — capability-based actor runtime for .NET, co-designed with the Cognitive Fabric Processing Unit (CFPU). Today a reference runtime on any .NET host; tomorrow runs natively on CFPU silicon where every actor runs on a dedicated core with private SRAM and hardware mailbox FIFOs. Apache-2.0.
+**Symphact** — capability-based actor runtime for .NET, co-designed with the Cognitive Fabric Processing Unit (CFPU). Today a reference runtime on any .NET host; long-term CFPU goal: each core schedules multiple isolated actors, communicating through hardware mailboxes. Apache-2.0.
 
 Version: **0.5 (pre-alpha)** — the actor core (mailbox / ref / actor / system), supervision (M0.3), scheduler API with per-actor parallelism (M0.4 — `IScheduler`, `TInlineScheduler`, `TDedicatedThreadScheduler`), and persistence BCL-only slices (M0.5 — `IJournal` + `TInMemoryJournal`, `ISnapshotStore` + `TInMemorySnapshotStore`) are complete. Content-addressed persistence (`TCasJournal`, `TCasSnapshotStore`) and distribution are next milestones.
 
 Sister repo: [`FenySoft/CLI-CPU`](https://github.com/FenySoft/CLI-CPU) (CFPU hardware, CERN-OHL-S). OS → HW feedback flows via `docs/osreq-to-cfpu/` and the `osreq-for-cfpu` issue template.
+
+## Administration Scale
+
+Before planning or changing architecture, read [`docs/Admin Scale/Admin Scale-hu.md`](docs/Admin%20Scale/Admin%20Scale-hu.md) and the relevant scale document, especially [async messaging and Hot Code Swapping](docs/Admin%20Scale/Actor%20Messaging%20and%20Hot%20Code%20Swapping-hu.md). Actor-to-actor communication is asynchronous mailbox messaging; one core may schedule multiple actors. The .NET reference runtime's one-thread-per-actor scheduler is not the target hardware model. The roadmap, trust model, accepted ADRs, OSREQs, code and tests remain the sources of implementation truth. Keep the .NET reference runtime distinct from CFPU guarantees; mark unapproved future capability/security claims as proposals. The Scale does not supersede an ADR.
 
 ## Build / test commands
 
@@ -34,6 +38,8 @@ CI runs on ubuntu / windows / macos against **.NET 10 SDK** (`.github/workflows/
 
 ## Architecture
 
+Actor-to-actor communication is asynchronous mailbox messaging. The long-term hardware mapping is N:M: a core schedules several isolated actors; do not assume one actor per core. The .NET thread-per-actor scheduler is only a reference mode. Read the Admin Scale cross-cut document for async send, backpressure and Hot Code Swapping goals.
+
 Three primitives form the core; understanding their contracts is enough to navigate the codebase:
 
 1. **`IMailbox` / `TMailbox`** (`src/Symphact.Core/IMailbox.cs`, `TMailbox.cs`)
@@ -49,7 +55,7 @@ Three primitives form the core; understanding their contracts is enough to navig
 4. **`IScheduler` + `TInlineScheduler` / `TDedicatedThreadScheduler`** (`src/Symphact.Core/IScheduler.cs`, `TInlineScheduler.cs`, `TDedicatedThreadScheduler.cs`) — M0.4
    - `IScheduler` decouples actor execution from the system: `Send` posts then `Signal`s the scheduler; the scheduler decides when (and on which thread) to call back via `ISchedulerHost.RunOneSlice`.
    - `TInlineScheduler` is the synchronous, single-threaded reference impl — Drain-mode-equivalent.
-   - `TDedicatedThreadScheduler` allocates one OS thread per actor (CFPU dedicated-core-per-actor simulation), default cap **1000 actors** (configurable via ctor); uses `IMailboxSignal` (`AutoResetEvent` on .NET, WFI on CFPU).
+   - `TDedicatedThreadScheduler` allocates one OS thread per actor for reference parallelism, default cap **1000 actors** (configurable via ctor); it does not simulate the CFPU target scheduler. One CFPU core may schedule multiple actors.
    - Multi-core scheduling and supervision are integrated; per-actor FIFO is preserved on every scheduler. Persistence and distribution are deferred milestones.
 
 ### Design invariants (do not violate without an architecture discussion)

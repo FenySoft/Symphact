@@ -61,7 +61,7 @@ namespace Demo
 }
 ```
 
-For multi-threaded execution — one OS thread per actor, simulating the CFPU dedicated-core model —
+For multi-threaded reference execution — one OS thread per actor; this does not define the CFPU scheduler, where one core may schedule multiple actors —
 pass a scheduler:
 
 ```csharp

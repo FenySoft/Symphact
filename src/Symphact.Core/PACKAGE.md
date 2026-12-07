@@ -67,7 +67,7 @@ A full runnable demo (Increment / Decrement / Query with a reply actor) lives in
 | Actor | `TActor<TState>` — `Init()` returns the initial state, `Handle(state, message, context)` returns the next |
 | System | `TActorSystem` — `Spawn`, `Send`, `Drain`, `DrainAsync`, `QuiesceAsync` |
 | Supervision | `ISupervisorStrategy`, `TOneForOneStrategy`, `TAllForOneStrategy`, lifecycle hooks, `TTerminated` |
-| Scheduling | `IScheduler`, `TInlineScheduler` (single-threaded reference), `TDedicatedThreadScheduler` (one OS thread per actor, CFPU dedicated-core simulation) |
+| Scheduling | `IScheduler`, `TInlineScheduler` (single-threaded reference), `TDedicatedThreadScheduler` (one OS thread per actor for reference parallelism; not the CFPU target scheduler) |
 | Platform HAL | `IPlatform`, `IMailboxSignal`, `IMailboxSignalProvider` — implemented by platform packages |
 
 Persistence (`IJournal`, `ISnapshotStore`) ships separately in `FenySoft.Symphact.Persistence`.

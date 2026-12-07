@@ -18,7 +18,7 @@ A Symphact egy **capability-alapú aktor runtime** .NET-re, egyetlen egyszerű e
 
 > Minden állapot-tartó entitás egy aktor. Az aktorok kizárólag immutable üzenetekkel kommunikálnak, mailbox-okon keresztül. Az izolációt .NET hoszton a runtime biztosítja, CFPU-n a **hardver kényszeríti ki**.
 
-Ma a Symphact **bármely .NET hoszton** (Windows, Linux, macOS) fut referencia runtime-ként. Holnap natívan fog futni a **Cognitive Fabric Processing Unit (CFPU)** hardveren — egy új kategóriájú feldolgozó egységen, ahol minden aktor **dedikált core-on fut**, saját privát SRAM-mal és hardveres mailbox FIFO-kkal.
+Ma a Symphact **bármely .NET hoszton** (Windows, Linux, macOS) fut referencia runtime-ként. Hosszú távú cél a natív futás a **Cognitive Fabric Processing Unit (CFPU)** hardveren: egy core több aktort ütemezhet, az actorok pedig saját elkülönített állapottal és mailboxszal kommunikálnak. A pontos context-switch, memória-izoláció és hardveres mailbox-szerződés a CLI-CPU/Symphact co-design része.
 
 **A két projektet tudatosan együtt fejlesztjük:** az OS alakítja a hardveres követelményeket, a hardver pedig földbe ereszti az OS tervezési döntéseit. A testvér hardver-projekt: [`FenySoft/CLI-CPU`](https://github.com/FenySoft/CLI-CPU) (CERN-OHL-S-2.0).
 
@@ -85,6 +85,8 @@ Tesztszám: itt nem szerepel, a `dotnet test` méri.
 
 Teljes roadmap: [`docs/roadmap-hu.md`](docs/roadmap-hu.md).
 
+Projektcélok és irányítás: [`docs/Admin Scale/Admin Scale-hu.md`](docs/Admin%20Scale/Admin%20Scale-hu.md). A skála a roadmapet és műszaki forrásokat rendezi; nem írja felül az ADR-eket, a trust modelt vagy a kód/tesztek által igazolt állapotot.
+
 ## Architektúra (aktuális scope)
 
 Három primitív alkotja az aktor magot:
@@ -96,7 +98,9 @@ Három primitív alkotja az aktor magot:
 Az ütemezés az **`IScheduler`** (`src/Symphact.Core/IScheduler.cs`) interfészen keresztül szétválasztva:
 
 - **`TInlineScheduler`** — szinkron, single-threaded referencia (szigorú globális sorrendet tart).
-- **`TDedicatedThreadScheduler`** — egy OS thread per aktor, a CFPU dedikált-core-per-aktor modell szimulálva (alap cap: 1000 aktor, konfigurálható).
+- **`TDedicatedThreadScheduler`** — egy OS thread per aktor, a párhuzamos reference tesztelés egyik módja (alap cap: 1000 aktor, konfigurálható); nem a CFPU egy-actor-egy-core leképezésének specifikációja.
+
+A CFPU célmodellben a core több actor ütemezését végzi. A .NET scheduler implementációk jelenleg nem adják ennek a hardveres context switchnek a teljes modelljét.
 
 A supervision (M0.3) szolgáltatja az `ISupervisorStrategy`-t, az OneForOne / AllForOne stratégiákat, a lifecycle hookokat (`PreStart`, `PostStop`, `PreRestart`, `PostRestart`) és az aktor hierarchiát.
 

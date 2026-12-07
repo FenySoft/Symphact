@@ -1038,7 +1038,7 @@ In his 2014 Strange Loop keynote ("The Mess We're In"), Armstrong spoke about th
 - Armstrong on message-passing concurrency: [Let's Talk Concurrency interview](https://www.erlang-solutions.com/blog/lets-talkconcurrency-with-joe-armstrong/)
 - Hewitt–Armstrong–Hoare panel (tens of thousands of cores, 10 ns message passing): [Erlang Solutions](https://www.erlang-solutions.com/blog/lets-talkconcurrency-panel-discussion-with-sir-tony-hoare-joe-armstrong-and-carl-hewitt/)
 
-**No such hardware existed then.** Now it does. The CLI-CPU cognitive fabric architecture is the first hardware that **physically makes** this vision **possible** -- every actor runs on a dedicated, isolated core with its own SRAM and hardware mailbox FIFOs. And Symphact is the operating system we are building on that hardware.
+**No such hardware existed then.** It is now being explored. The CLI-CPU cognitive fabric target is for one core to schedule multiple isolated actors, with core-local RAM and hardware mailbox FIFOs; actor-to-core mapping is not one-to-one. Symphact is the runtime/OS intended to carry this model from reference execution to hardware. Context switching, per-actor memory boundaries and scheduling guarantees remain co-design/specification work.
 
 ### The real stakes
 
@@ -1067,6 +1067,7 @@ This is the CLI-CPU project's most distant, **most valuable** horizon, and **thi
 
 | Version | Date | Summary |
 |---------|------|---------|
+| 1.6 | 2026-12-06 | Updated the hardware actor/core target to N:M mapping: one core schedules multiple isolated actors; context switching and per-actor memory boundaries remain open co-design work. |
 | 1.5 | 2026-07-19 | **Backpressure section corrected: blocking-FIFO semantics → best-effort NoC.** The previous "the sender blocks" description did not reflect the 2026-07-07 CFPU NoC fault-policy decision. Updated: credit-based flow control still handles normal congestion (brief, natural slowdown), but the NoC does not guarantee delivery -- after credit-timeout + CRC-8/16 detection, the cell is timeout-dropped, with recovery via the supervision hierarchy. Cascaded from CLI-CPU `interconnect-en.md` v3.7's new "NoC-Wide Link-Failure and Backpressure Semantics" section; synchronized with the hu/en pairs. |
 | 1.4 | 2026-04-28 | **TActorRef: 64-bit to 32-bit CST index** (`TActorRef(int SlotIndex)`). HMAC/SipHash references removed — HW-managed CST model. Perms stored in CST, not in header. Interconnect header v3.0. osreq-007 OBSOLETE. |
 | 1.3 | 2026-04-17 | **Moved to the Symphact repository** (previously `CLI-CPU/docs/symphact-en.md`). A short stub remains in CLI-CPU for historical links. Header boxes updated (the implementation now lives in this same repo). |

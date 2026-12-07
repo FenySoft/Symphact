@@ -18,7 +18,7 @@ Symphact is a **capability-based actor runtime** for .NET, built on a simple ide
 
 > Every stateful entity is an actor. Actors communicate exclusively through immutable messages over mailboxes. Isolation is enforced by the runtime on .NET hosts, and as a hardware property on CFPU.
 
-Today, Symphact runs on **any .NET host** (Windows, Linux, macOS) as a reference runtime. Tomorrow, it will run natively on the **Cognitive Fabric Processing Unit (CFPU)** — a new category of processing unit where every actor runs on a dedicated core, with private SRAM and hardware mailbox FIFOs.
+Today, Symphact runs on **any .NET host** (Windows, Linux, macOS) as a reference runtime. The long-term goal is native execution on the **Cognitive Fabric Processing Unit (CFPU)**: one core may schedule multiple actors, each with isolated state and mailbox communication. The context-switch, memory-isolation and hardware-mailbox contracts are part of the CLI-CPU/Symphact co-design.
 
 **The two projects are co-developed on purpose:** the OS shapes the hardware requirements, and the hardware grounds the OS design. The sister hardware project is [`FenySoft/CLI-CPU`](https://github.com/FenySoft/CLI-CPU) (CERN-OHL-S-2.0).
 
@@ -96,7 +96,9 @@ Three primitives form the actor core:
 Scheduling is decoupled via **`IScheduler`** (`src/Symphact.Core/IScheduler.cs`):
 
 - **`TInlineScheduler`** — synchronous, single-threaded reference (preserves strict global ordering).
-- **`TDedicatedThreadScheduler`** — one OS thread per actor, simulating the CFPU dedicated-core-per-actor model (default cap 1000 actors, configurable).
+- **`TDedicatedThreadScheduler`** — one OS thread per actor for one reference parallel-execution mode (default cap 1000 actors, configurable); it is not a one-actor-per-core CFPU specification.
+
+The CFPU target schedules multiple actors on a core. Current .NET schedulers do not model the complete hardware context-switch contract.
 
 Supervision (M0.3) provides `ISupervisorStrategy`, OneForOne / AllForOne strategies, lifecycle hooks (`PreStart`, `PostStop`, `PreRestart`, `PostRestart`), and the actor hierarchy.
 
